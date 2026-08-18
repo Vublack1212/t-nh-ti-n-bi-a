@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Lý Bàn Bi-a</title>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 15px rgba(0,0,0,0.15);
+    }
+
+    .header-left h1 {
+      font-size: 25px;
+      margin-bottom: 5px;
+    }
+
+    .header-left p {
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .header-btn {
+      padding: 10px 15px;
+      border-radius: 8px;
+      background: #334155;
+      color: white;
+      font-size: 14px;
+    }
+
+    .header-btn:hover {
+      background: #475569;
+    }
+
+    .header-btn.green {
+      background: #16a34a;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1400px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    /* STATISTICS */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    .stat-title {
+      color: #64748b;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .stat-green {
+      color: #16a34a;
+    }
+
+    .stat-blue {
+      color: #2563eb;
+    }
+
+    .stat-orange {
+      color: #ea580c;
+    }
+
+    .stat-purple {
+      color: #7c3aed;
+    }
+
+    /* TOOLBAR */
+    .toolbar {
+      background: white;
+      padding: 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    .toolbar h2 {
+      font-size: 20px;
+    }
+
+    .add-table-btn {
+      background: #2563eb;
+      color: white;
+      padding: 11px 17px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .add-table-btn:hover {
+      background: #1d4ed8;
+    }
+
+    /* TABLE GRID */
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .pool-table {
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      border: 2px solid transparent;
+    }
+
+    .pool-table.active {
+      border-color: #22c55e;
+    }
+
+    .table-header {
+      padding: 15px 18px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .table-name {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .status {
+      font-size: 12px;
+      padding: 5px 9px;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    .status-free {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .status-playing {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .table-body {
+      padding: 18px;
+    }
+
+    .timer {
+      text-align: center;
+      font-size: 31px;
+      font-weight: bold;
+      color: #0f172a;
+      margin: 10px 0 5px;
+      font-family: monospace;
+    }
+
+    .timer-label {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .price-box {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      margin: 15px 0;
+    }
+
+    .price-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 7px 0;
+      font-size: 14px;
+    }
+
+    .price-row.total {
+      border-top: 1px solid #cbd5e1;
+      padding-top: 10px;
+      margin-top: 10px;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .drink-list {
+      margin-top: 15px;
+    }
+
+    .drink-list-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .drink-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 7px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .drink-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .small-btn {
+      width: 25px;
+      height: 25px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      font-weight: bold;
+    }
+
+    .small-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .table-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .action-btn {
+      padding: 10px;
+      border-radius: 7px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .start-btn {
+      background: #16a34a;
+      color: white;
+    }
+
+    .stop-btn {
+      background: #dc2626;
+      color: white;
+    }
+
+    .drink-btn {
+      background: #f59e0b;
+      color: white;
+    }
+
+    .delete-btn {
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .action-btn:hover {
+      opacity: 0.88;
+    }
+
+    /* SETTINGS */
+    .settings {
+      margin-top: 30px;
+      background: white;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    }
+
+    .settings h2 {
+      margin-bottom: 20px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .settings-section {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .settings-section h3 {
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      outline: none;
+    }
+
+    .input-group input:focus {
+      border-color: #2563eb;
+    }
+
+    .drink-setting {
+      display: grid;
+      grid-template-columns: 1fr 150px;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .save-btn {
+      margin-top: 15px;
+      background: #2563eb;
+      color: white;
+      padding: 11px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    /* MODAL */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.65);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: white;
+      border-radius: 14px;
+      padding: 25px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal h2 {
+      margin-bottom: 20px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .cancel-btn {
+      padding: 10px 16px;
+      border-radius: 7px;
+      background: #e2e8f0;
+    }
+
+    .confirm-btn {
+      padding: 10px 16px;
+      border-radius: 7px;
+      background: #2563eb;
+      color: white;
+    }
+
+    /* EMPTY */
+    .empty {
+      background: white;
+      padding: 50px;
+      text-align: center;
+      border-radius: 12px;
+      color: #64748b;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1000px) {
+      .table-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 650px) {
+      .header {
+        padding: 15px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+
+      .container {
+        padding: 15px;
+      }
+
+      .table-grid,
+      .stats,
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        gap: 15px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+
+/* =========================
+   HÀM FORMAT TIỀN
+========================= */
+
+function money(number) {
+  return Number(number || 0).toLocaleString("vi-VN") + " đ";
+}
+
+/* =========================
+   HÀM FORMAT THỜI GIAN
+========================= */
+
+function formatTime(seconds) {
+  seconds = Math.floor(seconds);
+
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+
+  return (
+    String(h).padStart(2, "0") +
+    ":" +
+    String(m).padStart(2, "0") +
+    ":" +
+    String(s).padStart(2, "0")
+  );
+}
+
+/* =========================
+   APP
+========================= */
+
+function App() {
+
+  /* =========================
+     GIÁ MẶC ĐỊNH
+  ========================= */
+
+  const [settings, setSettings] = useState(() => {
+
+    const saved = localStorage.getItem("billiard_settings");
+
+    if (saved) {
+      return JSON.parse(saved);
+    }
+
+    return {
+      tablePrice: 50000,
+
+      drinks: [
+        {
+          id: 1,
+          name: "Coca Cola",
+          price: 15000
+        },
+        {
+          id: 2,
+          name: "Pepsi",
+          price: 15000
+        },
+        {
+          id: 3,
+          name: "Nước suối",
+          price: 10000
+        },
+        {
+          id: 4,
+          name: "Sting",
+          price: 15000
+        },
+        {
+          id: 5,
+          name: "Bia",
+          price: 20000
+        }
+      ]
+    };
+
+  });
+
+  /* =========================
+     DANH SÁCH BÀN
+  ========================= */
+
+  const [tables, setTables] = useState(() => {
+
+    const saved = localStorage.getItem("billiard_tables");
+
+    if (saved) {
+      return JSON.parse(saved);
+    }
+
+    return [
+      {
+        id: 1,
+        name: "Bàn 1",
+        playing: false,
+        startTime: null,
+        drinks: []
+      },
+      {
+        id: 2,
+        name: "Bàn 2",
+        playing: false,
+        startTime: null,
+        drinks: []
+      },
+      {
+        id: 3,
+        name: "Bàn 3",
+        playing: false,
+        startTime: null,
+        drinks: []
+      },
+      {
+        id: 4,
+        name: "Bàn 4",
+        playing: false,
+        startTime: null,
+        drinks: []
+      },
+      {
+        id: 5,
+        name: "Bàn 5",
+        playing: false,
+        startTime: null,
+        drinks: []
+      },
+      {
+        id: 6,
+        name: "Bàn 6",
+        playing: false,
+        startTime: null,
+        drinks: []
+      }
+    ];
+
+  });
+
+  const [now, setNow] = useState(Date.now());
+
+  const [showAddTable, setShowAddTable] = useState(false);
+
+  const [showDrinkModal, setShowDrinkModal] = useState(false);
+
+  const [selectedTable, setSelectedTable] = useState(null);
+
+  const [newTableName, setNewTableName] = useState("");
+
+  /* =========================
+     LƯU LOCAL STORAGE
+  ========================= */
+
+  useEffect(() => {
+
+    localStorage.setItem(
+      "billiard_tables",
+      JSON.stringify(tables)
+    );
+
+  }, [tables]);
+
+  useEffect(() => {
+
+    localStorage.setItem(
+      "billiard_settings",
+      JSON.stringify(settings)
+    );
+
+  }, [settings]);
+
+  /* =========================
+     TIMER
+  ========================= */
+
+  useEffect(() => {
+
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => clearInterval(timer);
+
+  }, []);
+
+  /* =========================
+     TÍNH SỐ GIÂY CHƠI
+  ========================= */
+
+  function getSeconds(table) {
+
+    if (!table.startTime) {
+      return 0;
+    }
+
+    return Math.floor(
+      (now - table.startTime) / 1000
+    );
+
+  }
+
+  /* =========================
+     TÍNH TIỀN BÀN
+  ========================= */
+
+  function getTableMoney(table) {
+
+    const seconds = getSeconds(table);
+
+    const hours = seconds / 3600;
+
+    return Math.ceil(
+      hours * settings.tablePrice
+    );
+
+  }
+
+  /* =========================
+     TÍNH TIỀN ĐỒ UỐNG
+  ========================= */
+
+  function getDrinkMoney(table) {
+
+    return table.drinks.reduce(
+      (total, item) => {
+
+        const drink = settings.drinks.find(
+          d => d.id === item.drinkId
+        );
+
+        if (!drink) return total;
+
+        return total + drink.price * item.quantity;
+
+      },
+      0
+    );
+
+  }
+
+  /* =========================
+     TỔNG TIỀN
+  ========================= */
+
+  function getTotal(table) {
+
+    return (
+      getTableMoney(table) +
+      getDrinkMoney(table)
+    );
+
+  }
+
+  /* =========================
+     BẮT ĐẦU BÀN
+  ========================= */
+
+  function startTable(id) {
+
+    setTables(prev =>
+      prev.map(table => {
+
+        if (table.id !== id) {
+          return table;
+        }
+
+        return {
+          ...table,
+          playing: true,
+          startTime: Date.now()
+        };
+
+      })
+    );
+
+  }
+
+  /* =========================
+     DỪNG BÀN
+  ========================= */
+
+  function stopTable(id) {
+
+    const table = tables.find(
+      t => t.id === id
+    );
+
+    if (!table) return;
+
+    const total = getTotal(table);
+
+    const confirmStop = window.confirm(
+      "Thanh toán bàn " +
+      table.name +
+      "?\\n\\nTổng tiền: " +
+      money(total)
+    );
+
+    if (!confirmStop) return;
+
+    setTables(prev =>
+      prev.map(t => {
+
+        if (t.id !== id) {
+          return t;
+        }
+
+        return {
+          ...t,
+          playing: false,
+          startTime: null,
+          drinks: []
+        };
+
+      })
+    );
+
+  }
+
+  /* =========================
+     THÊM BÀN
+  ========================= */
+
+  function addTable() {
+
+    if (!newTableName.trim()) {
+      alert("Vui lòng nhập tên bàn");
+      return;
+    }
+
+    const newTable = {
+
+      id: Date.now(),
+
+      name: newTableName,
+
+      playing: false,
+
+      startTime: null,
+
+      drinks: []
+
+    };
+
+    setTables(prev => [
+      ...prev,
+      newTable
+    ]);
+
+    setNewTableName("");
+
+    setShowAddTable(false);
+
+  }
+
+  /* =========================
+     XÓA BÀN
+  ========================= */
+
+  function deleteTable(id) {
+
+    const table = tables.find(
+      t => t.id === id
+    );
+
+    if (table?.playing) {
+
+      alert(
+        "Không thể xóa bàn đang hoạt động!"
+      );
+
+      return;
+
+    }
+
+    if (
+      window.confirm(
+        "Bạn có chắc muốn xóa bàn này?"
+      )
+    ) {
+
+      setTables(prev =>
+        prev.filter(t => t.id !== id)
+      );
+
+    }
+
+  }
+
+  /* =========================
+     MỞ MODAL ĐỒ UỐNG
+  ========================= */
+
+  function openDrinkModal(tableId) {
+
+    setSelectedTable(tableId);
+
+    setShowDrinkModal(true);
+
+  }
+
+  /* =========================
+     THÊM ĐỒ UỐNG
+  ========================= */
+
+  function addDrink(drinkId) {
+
+    setTables(prev =>
+      prev.map(table => {
+
+        if (table.id !== selectedTable) {
+          return table;
+        }
+
+        const exists = table.drinks.find(
+          d => d.drinkId === drinkId
+        );
+
+        if (exists) {
+
+          return {
+            ...table,
+
+            drinks: table.drinks.map(d =>
+              d.drinkId === drinkId
+                ? {
+                    ...d,
+                    quantity: d.quantity + 1
+                  }
+                : d
+            )
+
+          };
+
+        }
+
+        return {
+          ...table,
+
+          drinks: [
+            ...table.drinks,
+            {
+              drinkId,
+              quantity: 1
+            }
+          ]
+
+        };
+
+      })
+    );
+
+  }
+
+  /* =========================
+     TĂNG GIẢM ĐỒ UỐNG
+  ========================= */
+
+  function changeDrink(
+    tableId,
+    drinkId,
+    amount
+  ) {
+
+    setTables(prev =>
+      prev.map(table => {
+
+        if (table.id !== tableId) {
+          return table;
+        }
+
+        return {
+          ...table,
+
+          drinks: table.drinks
+            .map(item => {
+
+              if (item.drinkId !== drinkId) {
+                return item;
+              }
+
+              return {
+                ...item,
+                quantity:
+                  item.quantity + amount
+              };
+
+            })
+            .filter(
+              item => item.quantity > 0
+            )
+
+        };
+
+      })
+    );
+
+  }
+
+  /* =========================
+     THÊM LOẠI ĐỒ UỐNG
+  ========================= */
+
+  function addDrinkSetting() {
+
+    const newDrink = {
+
+      id: Date.now(),
+
+      name: "Đồ uống mới",
+
+      price: 10000
+
+    };
+
+    setSettings(prev => ({
+
+      ...prev,
+
+      drinks: [
+        ...prev.drinks,
+        newDrink
+      ]
+
+    }));
+
+  }
+
+  /* =========================
+     SỬA GIÁ ĐỒ UỐNG
+  ========================= */
+
+  function updateDrinkSetting(
+    id,
+    field,
+    value
+  ) {
+
+    setSettings(prev => ({
+
+      ...prev,
+
+      drinks: prev.drinks.map(drink =>
+        drink.id === id
+          ? {
+              ...drink,
+              [field]:
+                field === "price"
+                  ? Number(value)
+                  : value
+            }
+          : drink
+      )
+
+    }));
+
+  }
+
+  /* =========================
+     XÓA ĐỒ UỐNG KHỎI CÀI ĐẶT
+  ========================= */
+
+  function deleteDrinkSetting(id) {
+
+    setSettings(prev => ({
+
+      ...prev,
+
+      drinks: prev.drinks.filter(
+        drink => drink.id !== id
+      )
+
+    }));
+
+  }
+
+  /* =========================
+     THỐNG KÊ
+  ========================= */
+
+  const playingTables =
+    tables.filter(t => t.playing).length;
+
+  const freeTables =
+    tables.length - playingTables;
+
+  const currentRevenue =
+    tables.reduce(
+      (sum, table) =>
+        sum + getTotal(table),
+      0
+    );
+
+  /* =========================
+     RENDER
+  ========================= */
+
+  return (
+
+    <div className="app">
+
+      {/* HEADER */}
+
+      <header className="header">
+
+        <div className="header-left">
+
+          <h1>🎱 QUẢN LÝ BÀN BI-A</h1>
+
+          <p>
+            Quản lý bàn chơi • Đồ uống • Tính tiền
+          </p>
+
+        </div>
+
+        <div className="header-actions">
+
+          <button
+            className="header-btn"
+            onClick={() => {
+
+              if (
+                window.confirm(
+                  "Bạn có chắc muốn xóa toàn bộ dữ liệu?"
+                )
+              ) {
+
+                localStorage.clear();
+
+                window.location.reload();
+
+              }
+
+            }}
+          >
+            🗑️ Xóa dữ liệu
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <main className="container">
+
+        {/* THỐNG KÊ */}
+
+        <div className="stats">
+
+          <div className="stat-card">
+
+            <div className="stat-title">
+              Tổng số bàn
+            </div>
+
+            <div className="stat-value stat-blue">
+              {tables.length}
+            </div>
+
+          </div>
+
+          <div className="stat-card">
+
+            <div className="stat-title">
+              Bàn đang chơi
+            </div>
+
+            <div className="stat-value stat-green">
+              {playingTables}
+            </div>
+
+          </div>
+
+          <div className="stat-card">
+
+            <div className="stat-title">
+              Bàn trống
+            </div>
+
+            <div className="stat-value stat-purple">
+              {freeTables}
+            </div>
+
+          </div>
+
+          <div className="stat-card">
+
+            <div className="stat-title">
+              Doanh thu hiện tại
+            </div>
+
+            <div className="stat-value stat-orange">
+              {money(currentRevenue)}
+            </div>
+
+          </div>
+
+        </div>
+
+
+        {/* TOOLBAR */}
+
+        <div className="toolbar">
+
+          <h2>Danh sách bàn</h2>
+
+          <button
+            className="add-table-btn"
+            onClick={() =>
+              setShowAddTable(true)
+            }
+          >
+            + Thêm bàn
+          </button>
+
+        </div>
+
+
+        {/* BÀN */}
+
+        {tables.length === 0 ? (
+
+          <div className="empty">
+
+            <h3>Chưa có bàn nào</h3>
+
+            <p>
+              Hãy bấm "Thêm bàn" để tạo bàn mới.
+            </p>
+
+          </div>
+
+        ) : (
+
+          <div className="table-grid">
+
+            {tables.map(table => (
+
+              <div
+                className={
+                  "pool-table " +
+                  (table.playing
+                    ? "active"
+                    : "")
+                }
+                key={table.id}
+              >
+
+                {/* TABLE HEADER */}
+
+                <div className="table-header">
+
+                  <div className="table-name">
+
+                    🎱 {table.name}
+
+                  </div>
+
+                  <span
+                    className={
+                      "status " +
+                      (
+                        table.playing
+                          ? "status-playing"
+                          : "status-free"
+                      )
+                    }
+                  >
+                    {table.playing
+                      ? "● ĐANG CHƠI"
+                      : "● TRỐNG"}
+                  </span>
+
+                </div>
+
+
+                <div className="table-body">
+
+                  {/* TIMER */}
+
+                  <div className="timer">
+
+                    {formatTime(
+                      getSeconds(table)
+                    )}
+
+                  </div>
+
+                  <div className="timer-label">
+
+                    Thời gian chơi
+
+                  </div>
+
+
+                  {/* MONEY */}
+
+                  <div className="price-box">
+
+                    <div className="price-row">
+
+                      <span>
+                        Giá bàn / giờ
+                      </span>
+
+                      <strong>
+                        {money(
+                          settings.tablePrice
+                        )}
+                      </strong>
+
+                    </div>
+
+                    <div className="price-row">
+
+                      <span>
+                        Tiền bàn
+                      </span>
+
+                      <strong>
+                        {money(
+                          getTableMoney(table)
+                        )}
+                      </strong>
+
+                    </div>
+
+                    <div className="price-row">
+
+                      <span>
+                        Đồ uống
+                      </span>
+
+                      <strong>
+                        {money(
+                          getDrinkMoney(table)
+                        )}
+                      </strong>
+
+                    </div>
+
+                    <div className="price-row total">
+
+                      <span>
+                        TỔNG
+                      </span>
+
+                      <strong>
+                        {money(
+                          getTotal(table)
+                        )}
+                      </strong>
+
+                    </div>
+
+                  </div>
+
+
+                  {/* DRINK LIST */}
+
+                  {table.drinks.length > 0 && (
+
+                    <div className="drink-list">
+
+                      <div className="drink-list-title">
+
+                        🥤 Đồ uống
+
+                      </div>
+
+                      {table.drinks.map(item => {
+
+                        const drink =
+                          settings.drinks.find(
+                            d =>
+                              d.id ===
+                              item.drinkId
+                          );
+
+                        if (!drink) {
+                          return null;
+                        }
+
+                        return (
+
+                          <div
+                            className="drink-item"
+                            key={item.drinkId}
+                          >
+
+                            <span>
+
+                              {drink.name}
+
+                              {" × "}
+
+                              {item.quantity}
+
+                            </span>
+
+                            <div className="drink-controls">
+
+                              <button
+                                className="small-btn"
+                                onClick={() =>
+                                  changeDrink(
+                                    table.id,
+                                    drink.id,
+                                    -1
+                                  )
+                                }
+                              >
+                                −
+                              </button>
+
+                              <strong>
+                                {money(
+                                  drink.price *
+                                  item.quantity
+                                )}
+                              </strong>
+
+                              <button
+                                className="small-btn"
+                                onClick={() =>
+                                  changeDrink(
+                                    table.id,
+                                    drink.id,
+                                    1
+                                  )
+                                }
+                              >
+                                +
+                              </button>
+
+                            </div>
+
+                          </div>
+
+                        );
+
+                      })}
+
+                    </div>
+
+                  )}
+
+
+                  {/* ACTION */}
+
+                  <div className="table-actions">
+
+                    {!table.playing ? (
+
+                      <button
+                        className="action-btn start-btn"
+                        onClick={() =>
+                          startTable(table.id)
+                        }
+                      >
+                        ▶ Bắt đầu
+                      </button>
+
+                    ) : (
+
+                      <button
+                        className="action-btn stop-btn"
+                        onClick={() =>
+                          stopTable(table.id)
+                        }
+                      >
+                        ■ Thanh toán
+                      </button>
+
+                    )}
+
+                    <button
+                      className="action-btn drink-btn"
+                      onClick={() =>
+                        openDrinkModal(
+                          table.id
+                        )
+                      }
+                    >
+                      🥤 Đồ uống
+                    </button>
+
+                    <button
+                      className="action-btn delete-btn"
+                      onClick={() =>
+                        deleteTable(
+                          table.id
+                        )
+                      }
+                    >
+                      🗑 Xóa bàn
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            ))}
+
+          </div>
+
+        )}
+
+
+        {/* =========================
+            CÀI ĐẶT GIÁ
+        ========================= */}
+
+        <div className="settings">
+
+          <h2>⚙️ Cài đặt giá</h2>
+
+          <div className="settings-grid">
+
+            {/* GIÁ BÀN */}
+
+            <div className="settings-section">
+
+              <h3>🎱 Giá bàn</h3>
+
+              <div className="input-group">
+
+                <label>
+                  Giá tiền / giờ
+                </label>
+
+                <input
+                  type="number"
+                  value={
+                    settings.tablePrice
+                  }
+                  onChange={e =>
+                    setSettings(prev => ({
+                      ...prev,
+                      tablePrice:
+                        Number(
+                          e.target.value
+                        )
+                    }))
+                  }
+                />
+
+              </div>
+
+              <p
+                style={{
+                  fontSize: "13px",
+                  color: "#64748b",
+                  marginTop: "10px"
+                }}
+              >
+                Ví dụ: nhập 50000 =
+                50.000đ / giờ
+              </p>
+
+            </div>
+
+
+            {/* ĐỒ UỐNG */}
+
+            <div className="settings-section">
+
+              <h3>🥤 Danh sách đồ uống</h3>
+
+              {settings.drinks.map(
+                drink => (
+
+                  <div
+                    className="drink-setting"
+                    key={drink.id}
+                  >
+
+                    <input
+                      type="text"
+                      value={
+                        drink.name
+                      }
+                      onChange={e =>
+                        updateDrinkSetting(
+                          drink.id,
+                          "name",
+                          e.target.value
+                        )
+                      }
+                    />
+
+                    <input
+                      type="number"
+                      value={
+                        drink.price
+                      }
+                      onChange={e =>
+                        updateDrinkSetting(
+                          drink.id,
+                          "price",
+                          e.target.value
+                        )
+                      }
+                    />
+
+                    <button
+                      className="delete-btn"
+                      style={{
+                        gridColumn:
+                          "1 / 3",
+                        padding: "7px"
+                      }}
+                      onClick={() =>
+                        deleteDrinkSetting(
+                          drink.id
+                        )
+                      }
+                    >
+                      Xóa đồ uống
+                    </button>
+
+                  </div>
+
+                )
+              )}
+
+              <button
+                className="save-btn"
+                onClick={
+                  addDrinkSetting
+                }
+              >
+                + Thêm đồ uống
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </main>
+
+
+      {/* =========================
+          MODAL THÊM BÀN
+      ========================= */}
+
+      {showAddTable && (
+
+        <div className="overlay">
+
+          <div className="modal">
+
+            <h2>➕ Thêm bàn mới</h2>
+
+            <div className="input-group">
+
+              <label>
+                Tên bàn
+              </label>
+
+              <input
+                autoFocus
+                type="text"
+                placeholder="Ví dụ: Bàn 7"
+                value={newTableName}
+                onChange={e =>
+                  setNewTableName(
+                    e.target.value
+                  )
+                }
+                onKeyDown={e => {
+
+                  if (e.key === "Enter") {
+                    addTable();
+                  }
+
+                }}
+              />
+
+            </div>
+
+            <div className="modal-buttons">
+
+              <button
+                className="cancel-btn"
+                onClick={() => {
+                  setShowAddTable(false);
+                  setNewTableName("");
+                }}
+              >
+                Hủy
+              </button>
+
+              <button
+                className="confirm-btn"
+                onClick={addTable}
+              >
+                Thêm bàn
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+
+      {/* =========================
+          MODAL ĐỒ UỐNG
+      ========================= */}
+
+      {showDrinkModal && (
+
+        <div className="overlay">
+
+          <div className="modal">
+
+            <h2>🥤 Chọn đồ uống</h2>
+
+            {settings.drinks.length === 0 ? (
+
+              <p>
+                Chưa có đồ uống.
+                Hãy thêm trong phần
+                cài đặt.
+              </p>
+
+            ) : (
+
+              settings.drinks.map(
+                drink => (
+
+                  <div
+                    key={drink.id}
+                    style={{
+                      display: "flex",
+                      justifyContent:
+                        "space-between",
+                      alignItems:
+                        "center",
+                      padding: "12px",
+                      borderBottom:
+                        "1px solid #e2e8f0"
+                    }}
+                  >
+
+                    <div>
+
+                      <strong>
+                        {drink.name}
+                      </strong>
+
+                      <div
+                        style={{
+                          color: "#64748b",
+                          fontSize: "13px",
+                          marginTop: "3px"
+                        }}
+                      >
+                        {money(
+                          drink.price
+                        )}
+                      </div>
+
+                    </div>
+
+                    <button
+                      className="confirm-btn"
+                      onClick={() =>
+                        addDrink(
+                          drink.id
+                        )
+                      }
+                    >
+                      + Thêm
+                    </button>
+
+                  </div>
+
+                )
+              )
+
+            )}
+
+            <div className="modal-buttons">
+
+              <button
+                className="cancel-btn"
+                onClick={() =>
+                  setShowDrinkModal(false)
+                }
+              >
+                Đóng
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
+
+    </div>
+
+  );
+
+}
+
+
+/* =========================
+   CHẠY REACT
+========================= */
+
+ReactDOM
+  .createRoot(
+    document.getElementById("root")
+  )
+  .render(<App />);
+
+</script>
+
+</body>
+</html>
